@@ -142,3 +142,24 @@ def test_hotelling_reproducibility(mode, consumer_preferences):
     df1 = m1.datacollector.get_model_vars_dataframe()
     df2 = m2.datacollector.get_model_vars_dataframe()
     assert df1.equals(df2)
+
+
+def test_charts_reproducibility():
+    """Charts models initialized with the same seed should match."""
+    charts = importlib.import_module("examples.charts.charts.model")
+    m1 = charts.Charts(init_people=10, rng=42)
+    m2 = charts.Charts(init_people=10, rng=42)
+    m3 = charts.Charts(init_people=10, rng=43)
+
+    state1 = [(a.cell.coordinate, a.wallet) for a in m1.agents]
+    state2 = [(a.cell.coordinate, a.wallet) for a in m2.agents]
+    state3 = [(a.cell.coordinate, a.wallet) for a in m3.agents]
+    assert state1 == state2
+    assert state1 != state3
+
+    m1.run_for(10)
+    m2.run_for(10)
+
+    df1 = m1.datacollector.get_model_vars_dataframe()
+    df2 = m2.datacollector.get_model_vars_dataframe()
+    assert df1.equals(df2)
